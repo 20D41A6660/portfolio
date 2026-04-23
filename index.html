@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vuppala Likitha — AI & ML Developer</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --surface: rgba(15, 23, 42, 0.6);
+      --surface2: rgba(30, 41, 59, 0.5);
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --accent3: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(99, 102, 241, 0.2);
+      --glow: rgba(99, 102, 241, 0.15);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    #cursor {
+      width: 8px;
+      height: 8px;
+      background: var(--accent2);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transition: transform 0.1s ease;
+      left: 0;
+      top: 0;
+    }
+
+    #cursor-follower {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transition: transform 0.15s ease-out;
+      left: 0;
+      top: 0;
+    }
+
+    /* Noise texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    #mouse-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease-out;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: rgba(99, 102, 241, 0.15);
+      top: -200px;
+      right: -100px;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: rgba(34, 211, 238, 0.1);
+      bottom: -100px;
+      left: -100px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: rgba(192, 132, 252, 0.08);
+      top: 50%;
+      left: 40%;
+      animation-delay: -8s;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+
+      to {
+        transform: translate(30px, 40px) scale(1.05);
+      }
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 48px;
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 48px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 100px;
+      margin-bottom: 32px;
+      background: rgba(99, 102, 241, 0.1);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+      }
+    }
+
+    .hero-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(3.5rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero-name .italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--accent2);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.7;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-location {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .btn-primary {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-ghost {
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-block;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      transform: translateY(-3px);
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    /* Hero visual */
+    .hero-visual {
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    }
+
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .profile-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-card .profile-sub {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stat-item {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-item .num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent2);
+      line-height: 1;
+    }
+
+    .stat-item .label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Section shared */
+    .section-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 60px;
+    }
+
+    .section-num {
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      font-weight: 400;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: 16px;
+    }
+
+    /* About */
+    #about {
+      background: var(--surface);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: #b0afc4;
+      margin-bottom: 20px;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .contact-list .icon {
+      width: 34px;
+      height: 34px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .contact-list a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .contact-list a:hover {
+      text-decoration: underline;
+    }
+
+    /* Skills */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124, 106, 247, 0.06), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(124, 106, 247, 0.12);
+    }
+
+    .skill-card:hover::after {
+      opacity: 1;
+    }
+
+    .skill-icon {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .skill-category {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      background: rgba(124, 106, 247, 0.1);
+      border: 1px solid rgba(124, 106, 247, 0.2);
+      border-radius: 100px;
+      color: var(--accent2);
+      letter-spacing: 0.04em;
+    }
+
+    /* Projects */
+    #projects {
+      background: var(--surface);
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: stretch;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-content {
+      padding: 48px;
+    }
+
+    .project-image {
+      background: var(--surface2);
+      border-left: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .project-image::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(45deg, transparent, rgba(34, 211, 238, 0.05));
+    }
+
+    .project-image-mockup {
+      width: 80%;
+      height: 60%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+      transform: perspective(1000px) rotateY(-15deg) rotateX(5deg);
+      transition: transform 0.5s ease;
+    }
+
+    .project-card:hover .project-image-mockup {
+      transform: perspective(1000px) rotateY(-5deg) rotateX(2deg) scale(1.05);
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .project-card:hover {
+      border-color: rgba(124, 106, 247, 0.4);
+      transform: translateX(4px);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-type {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .project-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .project-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    .project-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .project-bullets li {
+      font-size: 0.8rem;
+      color: #9391a8;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .project-bullets li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 0.7rem;
+    }
+
+    /* Education */
+    .edu-timeline {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-left: 32px;
+    }
+
+    .edu-timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+    }
+
+    .edu-item {
+      position: relative;
+      padding-bottom: 48px;
+    }
+
+    .edu-item::before {
+      content: '';
+      position: absolute;
+      left: -28px;
+      top: 8px;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 4px rgba(124, 106, 247, 0.2);
+    }
+
+    .edu-year {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .edu-degree {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .edu-school {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .edu-cgpa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--accent2);
+      background: rgba(192, 132, 252, 0.1);
+      border: 1px solid rgba(192, 132, 252, 0.2);
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    /* Certifications */
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .cert-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: all 0.25s;
+    }
+
+    .cert-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .cert-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, rgba(124, 106, 247, 0.2), rgba(192, 132, 252, 0.2));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .cert-name {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+
+    .cert-by {
+      font-size: 0.75rem;
+      color: var(--accent2);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* Resume Section */
+    #resume {
+      background: var(--surface);
+    }
+
+    .resume-viewer {
+      background: rgba(10, 10, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .resume-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: rgba(30, 41, 59, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .resume-topbar-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .resume-topbar-dots span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red {
+      background: #f43f5e;
+    }
+
+    .dot-yellow {
+      background: #fbbf24;
+    }
+
+    .dot-green {
+      background: #22d3ee;
+    }
+
+    .resume-topbar-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .resume-topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .resume-content {
+      padding: 0;
+      background: #1a1a2e;
+      position: relative;
+    }
+
+    /* Inline Resume - styled card version */
+    .resume-card {
+      padding: 48px;
+      font-family: 'Inter', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .resume-header-section {
+      text-align: center;
+      padding-bottom: 28px;
+      border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 32px;
+    }
+
+    .resume-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .resume-contact-line {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+
+    .resume-contact-line a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+
+    .resume-section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.25);
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      margin-top: 28px;
+    }
+
+    .resume-summary {
+      font-size: 0.83rem;
+      color: #b0afc4;
+      line-height: 1.75;
+    }
+
+    .resume-edu-item {
+      margin-bottom: 14px;
+    }
+
+    .resume-edu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .resume-edu-degree {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .resume-edu-year {
+      font-size: 0.75rem;
+      color: var(--accent2);
+    }
+
+    .resume-edu-school {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .resume-edu-cgpa {
+      font-size: 0.75rem;
+      color: #6366f1;
+      margin-top: 2px;
+    }
+
+    .resume-project {
+      margin-bottom: 20px;
+    }
+
+    .resume-project-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+
+    .resume-project-label {
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .resume-project ul {
+      padding-left: 16px;
+      margin-top: 6px;
+    }
+
+    .resume-project ul li {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .resume-skills-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .resume-skill-row {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .resume-skill-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      min-width: 200px;
+    }
+
+    .resume-skill-value {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .resume-cert-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .resume-cert-list li {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .resume-cert-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .resume-download-bar {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.8);
+      border-top: 1px solid var(--border);
+      gap: 14px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--accent2);
+      font-weight: 600;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      nav {
+        padding: 18px 24px;
+      }
+
+      .nav-links {
+        gap: 20px;
+      }
+
+      #hero {
+        padding: 100px 24px 60px;
+      }
+
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .section-wrap {
+        padding: 70px 24px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cert-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .project-image {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        height: 200px;
+      }
+
+      .project-content {
+        padding: 32px 24px;
+      }
+
+      .resume-card {
+        padding: 28px 20px;
+      }
+
+      .resume-skill-label {
+        min-width: 140px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        cursor: auto;
+      }
+
+      #cursor,
+      #cursor-follower {
+        display: none;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .skills-grid,
+      .cert-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .resume-card {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <div id="mouse-glow"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#hero" class="nav-logo">VL<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#certifications">Certifications</a></li>
+      <li><a href="#resume">Resume</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h1 class="hero-name">
+          Vuppala<br>
+          <span class="italic">Likitha</span>
+        </h1>
+        <p class="hero-title">
+          AI &amp; ML Developer · Python · Computer Vision · Deep Learning
+        </p>
+        <p class="hero-location">
+          <span>📍</span> Hyderabad, India
+        </p>
+        <div class="hero-ctas">
+          <a href="mailto:likithavuppala@gmail.com" class="btn-primary">Get in Touch</a>
+          <a href="#resume" class="btn-ghost">View Resume ↓</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="profile-card">
+          <div class="profile-avatar">VL</div>
+          <h3>Vuppala Likitha</h3>
+          <p class="profile-sub">M.Tech AI &amp; Data Science Student</p>
+          <p style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            Building intelligent systems that blend ML, computer vision, and deep learning to solve real-world problems.
+          </p>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="num">9.0</div>
+              <div class="label">M.Tech CGPA</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">3+</div>
+              <div class="label">Projects</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">3</div>
+              <div class="label">Certifications</div>
+            </div>
+            <div class="stat-item">
+              <div class="num">8.1</div>
+              <div class="label">B.Tech CGPA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">01</span>
+        <h2 class="section-title">About Me</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>
+            I'm a motivated Software Developer and AI enthusiast currently pursuing my M.Tech in Artificial Intelligence
+            &amp; Data Science at JNTUH University College of Engineering, Sulthanpur. With a strong foundation in
+            Python
+            programming and machine learning principles, I build scalable and innovative software solutions.
+          </p>
+          <p>
+            My work spans recommendation systems, computer vision pipelines, and deep learning models for image
+            processing. I'm passionate about applying AI to solve tangible problems — from smart library management to
+            real-time object detection.
+          </p>
+          <p>
+            I'm actively seeking roles where I can contribute to meaningful AI-driven products while continuing to grow
+            as a developer and researcher.
+          </p>
+        </div>
+        <div class="reveal">
+          <ul class="contact-list">
+            <li>
+              <div class="icon">✉</div>
+              <a href="mailto:likithavuppala@gmail.com">likithavuppala@gmail.com</a>
+            </li>
+            <li>
+              <div class="icon">📞</div>
+              <span>+91-8074417389</span>
+            </li>
+            <li>
+              <div class="icon">🔗</div>
+              <a href="https://www.linkedin.com/in/likitha-vuppala" target="_blank" rel="noopener noreferrer">LinkedIn
+                Profile</a>
+            </li>
+            <li>
+              <div class="icon">⌥</div>
+              <a href="https://github.com/likithavuppala" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+            </li>
+            <li>
+              <div class="icon">📍</div>
+              <span>Hyderabad, India</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Technical Skills</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <div class="skill-icon">🐍</div>
+          <div class="skill-category">Programming</div>
+          <div class="skill-tags">
+            <span class="tag">Python</span>
+            <span class="tag">SQL</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">🤖</div>
+          <div class="skill-category">Machine Learning &amp; AI</div>
+          <div class="skill-tags">
+            <span class="tag">Machine Learning</span>
+            <span class="tag">Deep Learning</span>
+            <span class="tag">Recommendation Systems</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">👁️</div>
+          <div class="skill-category">Computer Vision</div>
+          <div class="skill-tags">
+            <span class="tag">OpenCV</span>
+            <span class="tag">Object Detection</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">🎨</div>
+          <div class="skill-category">Deep Learning Models</div>
+          <div class="skill-tags">
+            <span class="tag">ECCV</span>
+            <span class="tag">SIGGRAPH</span>
+            <span class="tag">Neural Networks</span>
+            <span class="tag">Image Colorization</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">🌐</div>
+          <div class="skill-category">Web &amp; Backend</div>
+          <div class="skill-tags">
+            <span class="tag">Flask</span>
+            <span class="tag">API Integration</span>
+            <span class="tag">Backend Dev</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-icon">📊</div>
+          <div class="skill-category">Data &amp; Tools</div>
+          <div class="skill-tags">
+            <span class="tag">NumPy</span>
+            <span class="tag">Pandas</span>
+            <span class="tag">Scikit-learn</span>
+            <span class="tag">Matplotlib</span>
+            <span class="tag">Jupyter</span>
+            <span class="tag">VS Code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Projects</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="projects-list">
+
+        <div class="project-card reveal">
+          <div class="project-content">
+            <div class="project-type">AI · Recommendation System · Flask</div>
+            <div class="project-title">AI Based Smart Digital Library</div>
+            <p class="project-desc">
+              An AI-powered digital library system using Python (Flask) that intelligently recommends books based on
+              user profiles and preferences, with secure authentication and access control.
+            </p>
+            <ul class="project-bullets">
+              <li>Implemented secure user authentication, admin dashboard, and structured book management system.</li>
+              <li>Designed automated PDF access control with 15-day expiry and reading limit enforcement.</li>
+              <li>Built AI-based recommendation engine to suggest books based on user profile and preferences.</li>
+            </ul>
+          </div>
+          <div class="project-image">
+            <div class="project-image-mockup"
+              style="display:flex;align-items:center;justify-content:center;color:var(--accent2);font-size:2rem;">📚
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-content">
+            <div class="project-type">Computer Vision · OpenCV · Real-Time</div>
+            <div class="project-title">Precision Object Counting System</div>
+            <p class="project-desc">
+              A real-time computer vision pipeline to detect and count objects in images and video streams for
+              surveillance and crowd monitoring applications.
+            </p>
+            <ul class="project-bullets">
+              <li>Applied image preprocessing, segmentation, and contour detection for accurate object identification.
+              </li>
+              <li>Optimized pipeline for real-time traffic and crowd monitoring applications.</li>
+              <li>Improved accuracy through image processing techniques and algorithm tuning.</li>
+            </ul>
+          </div>
+          <div class="project-image">
+            <div class="project-image-mockup"
+              style="display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:2rem;">👁️
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-content">
+            <div class="project-type">Deep Learning · Image Restoration</div>
+            <div class="project-title">Vivid Tones — Image Colorization</div>
+            <p class="project-desc">
+              A deep learning model that converts grayscale images into realistic colored images using state-of-the-art
+              pre-trained architectures. Applied in historical restoration and digital archiving.
+            </p>
+            <ul class="project-bullets">
+              <li>Leveraged pre-trained ECCV and SIGGRAPH models for high-quality realistic colorization.</li>
+              <li>Built preprocessing and post-processing pipelines for improved output quality.</li>
+              <li>Applied for historical restoration, multimedia enhancement, and digital archiving.</li>
+            </ul>
+          </div>
+          <div class="project-image">
+            <div class="project-image-mockup"
+              style="display:flex;align-items:center;justify-content:center;color:var(--accent3);font-size:2rem;">🎨
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section id="education">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Education</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="edu-timeline">
+        <div class="edu-item reveal">
+          <div class="edu-year">2024 – 2026</div>
+          <div class="edu-degree">M.Tech — Artificial Intelligence &amp; Data Science</div>
+          <div class="edu-school">JNTUH University College of Engineering, Sulthanpur</div>
+          <span class="edu-cgpa">⭐ CGPA: 9.0</span>
+        </div>
+        <div class="edu-item reveal">
+          <div class="edu-year">2020 – 2024</div>
+          <div class="edu-degree">B.Tech — Artificial Intelligence &amp; Machine Learning</div>
+          <div class="edu-school">Sri Indu College of Engineering and Technology</div>
+          <span class="edu-cgpa">⭐ CGPA: 8.1</span>
+        </div>
+        <div class="edu-item reveal">
+          <div class="edu-year">2018 – 2020</div>
+          <div class="edu-degree">Intermediate — MPC</div>
+          <div class="edu-school">Sri Chaitanya Junior College</div>
+          <span class="edu-cgpa">⭐ CGPA: 9.5</span>
+        </div>
+        <div class="edu-item reveal">
+          <div class="edu-year">2017 – 2018</div>
+          <div class="edu-degree">SSC</div>
+          <div class="edu-school">Sri Chaitanya School</div>
+          <span class="edu-cgpa">⭐ CGPA: 9.0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Certifications -->
+  <section id="certifications">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Certifications</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="cert-grid">
+        <div class="cert-card reveal">
+          <div class="cert-icon">🐍</div>
+          <div>
+            <div class="cert-name">Python Internship</div>
+            <div class="cert-by">CodTech IT Solutions</div>
+          </div>
+        </div>
+        <div class="cert-card reveal">
+          <div class="cert-icon">🌱</div>
+          <div>
+            <div class="cert-name">AI + Sustainability Virtual Internship</div>
+            <div class="cert-by">1M1B</div>
+          </div>
+        </div>
+        <div class="cert-card reveal">
+          <div class="cert-icon">🤖</div>
+          <div>
+            <div class="cert-name">Artificial Intelligence</div>
+            <div class="cert-by">Infosys Springboard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resume -->
+  <section id="resume">
+    <div class="section-wrap">
+      <div class="section-header reveal">
+        <span class="section-num">06</span>
+        <h2 class="section-title">Resume</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="resume-viewer reveal">
+        <!-- Browser chrome bar -->
+        <div class="resume-topbar">
+          <div class="resume-topbar-dots">
+            <span class="dot-red"></span>
+            <span class="dot-yellow"></span>
+            <span class="dot-green"></span>
+          </div>
+          <div class="resume-topbar-title">VUPPALA LIKITHA — Resume</div>
+          <div class="resume-topbar-actions"></div>
+        </div>
+
+        <!-- Resume Content -->
+        <div class="resume-content">
+          <div class="resume-card">
+
+            <!-- Header -->
+            <div class="resume-header-section">
+              <div class="resume-name">VUPPALA LIKITHA</div>
+              <div class="resume-contact-line">
+                <span>Hyderabad, India</span>
+                <span>·</span>
+                <span>+91-8074417389</span>
+                <span>·</span>
+                <a href="mailto:likithavuppala@gmail.com">likithavuppala@gmail.com</a>
+                <span>·</span>
+                <a href="https://www.linkedin.com/in/likitha-vuppala" target="_blank">LinkedIn</a>
+                <span>·</span>
+                <a href="https://github.com/likithavuppala" target="_blank">GitHub</a>
+              </div>
+            </div>
+
+            <!-- Technical Summary -->
+            <div class="resume-section-title">Technical Summary</div>
+            <p class="resume-summary">
+              Motivated Software Developer skilled in Python programming, problem-solving, and software development
+              principles with knowledge of AI and Machine Learning concepts. Seeking a challenging role to contribute
+              to development of scalable, efficient, and innovative software solutions.
+            </p>
+
+            <!-- Education -->
+            <div class="resume-section-title">Education</div>
+            <div class="resume-edu-item">
+              <div class="resume-edu-row">
+                <span class="resume-edu-degree">M.Tech — Artificial Intelligence &amp; Data Science</span>
+                <span class="resume-edu-year">2024 – 2026</span>
+              </div>
+              <div class="resume-edu-school">JNTUH University College of Engineering, Sulthanpur</div>
+              <div class="resume-edu-cgpa">CGPA: 9.0</div>
+            </div>
+            <div class="resume-edu-item">
+              <div class="resume-edu-row">
+                <span class="resume-edu-degree">B.Tech — Artificial Intelligence &amp; Machine Learning</span>
+                <span class="resume-edu-year">2020 – 2024</span>
+              </div>
+              <div class="resume-edu-school">Sri Indu College of Engineering and Technology</div>
+              <div class="resume-edu-cgpa">CGPA: 8.1</div>
+            </div>
+            <div class="resume-edu-item">
+              <div class="resume-edu-row">
+                <span class="resume-edu-degree">Intermediate — MPC</span>
+                <span class="resume-edu-year">2018 – 2020</span>
+              </div>
+              <div class="resume-edu-school">Sri Chaitanya Junior College</div>
+              <div class="resume-edu-cgpa">CGPA: 9.5</div>
+            </div>
+            <div class="resume-edu-item">
+              <div class="resume-edu-row">
+                <span class="resume-edu-degree">SSC</span>
+                <span class="resume-edu-year">2017 – 2018</span>
+              </div>
+              <div class="resume-edu-school">Sri Chaitanya School</div>
+              <div class="resume-edu-cgpa">CGPA: 9.0</div>
+            </div>
+
+            <!-- Projects -->
+            <div class="resume-section-title">Projects</div>
+            <div class="resume-project">
+              <div class="resume-project-label">AI · Recommendation System · Flask</div>
+              <div class="resume-project-title">AI Based Smart Digital Library</div>
+              <ul>
+                <li>Developed an AI-powered digital library system using Python (Flask) and web technologies.</li>
+                <li>Implemented secure user authentication, admin dashboard, and structured book management system.</li>
+                <li>Designed automated PDF access control with 15-day expiry and reading limit enforcement.</li>
+                <li>Built AI-based recommendation system to suggest books based on user profile and preferences.</li>
+              </ul>
+            </div>
+            <div class="resume-project">
+              <div class="resume-project-label">Computer Vision · OpenCV</div>
+              <div class="resume-project-title">Precision Object Counting System</div>
+              <ul>
+                <li>Developed a computer vision system using OpenCV to detect and count objects in images and videos.
+                </li>
+                <li>Applied image preprocessing, segmentation, and contour detection for accurate object identification.
+                </li>
+                <li>Optimized pipeline for real-time applications: surveillance, crowd monitoring, and traffic analysis.
+                </li>
+                <li>Improved accuracy using image processing techniques and algorithm tuning.</li>
+              </ul>
+            </div>
+            <div class="resume-project">
+              <div class="resume-project-label">Deep Learning · Image Restoration</div>
+              <div class="resume-project-title">Vivid Tones — Image Colorization System</div>
+              <ul>
+                <li>Built a deep learning model for converting grayscale images into realistic colored images.</li>
+                <li>Used pre-trained models (ECCV, SIGGRAPH) for high-quality image reconstruction.</li>
+                <li>Implemented preprocessing and post-processing pipelines for improved output quality.</li>
+                <li>Applied in historical restoration, multimedia enhancement, and digital archiving.</li>
+              </ul>
+            </div>
+
+            <!-- Technical Skills -->
+            <div class="resume-section-title">Technical Skills</div>
+            <div class="resume-skills-grid">
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Programming Languages:</span>
+                <span class="resume-skill-value">Python, SQL</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Machine Learning &amp; AI:</span>
+                <span class="resume-skill-value">Machine Learning, Deep Learning (Basics), Recommendation Systems</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Computer Vision:</span>
+                <span class="resume-skill-value">OpenCV, Object Detection</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Deep Learning:</span>
+                <span class="resume-skill-value">Image Colorization — Pre-trained Models (ECCV, SIGGRAPH), Neural
+                  Networks Basics</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Web Framework:</span>
+                <span class="resume-skill-value">Flask (Backend Development, API Integration)</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Data Handling:</span>
+                <span class="resume-skill-value">NumPy, Pandas, Scikit-learn</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Visualization:</span>
+                <span class="resume-skill-value">Matplotlib</span>
+              </div>
+              <div class="resume-skill-row">
+                <span class="resume-skill-label">Tools:</span>
+                <span class="resume-skill-value">Jupyter Notebook, VS Code</span>
+              </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="resume-section-title">Certifications</div>
+            <ul class="resume-cert-list">
+              <li>Python Internship — CodTech IT Solutions</li>
+              <li>AI + Sustainability Virtual Internship — 1M1B</li>
+              <li>Artificial Intelligence — Infosys Springboard</li>
+            </ul>
+
+          </div>
+        </div>
+
+        <!-- Download bar -->
+        <div class="resume-download-bar">
+          <a href="VUPPALA_LIKITHA_RESUME.pdf" download="VUPPALA_LIKITHA_RESUME.pdf" class="btn-primary">
+            ⬇ Download PDF Resume
+          </a>
+          <a href="mailto:likithavuppala@gmail.com" class="btn-ghost">Get in Touch</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Designed &amp; built with care · <strong>Vuppala Likitha</strong> · Hyderabad, India · 2025</p>
+    <p style="margin-top:8px;">likithavuppala@gmail.com · +91-8074417389</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${(i % 4) * 0.08}s`;
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Mouse Effects
+    const glow = document.getElementById('mouse-glow');
+    const cursor = document.getElementById('cursor');
+    const follower = document.getElementById('cursor-follower');
+    window.addEventListener('mousemove', (e) => {
+      const x = e.clientX, y = e.clientY;
+      glow.style.left = x + 'px';
+      glow.style.top = y + 'px';
+      cursor.style.transform = `translate(${x - 4}px, ${y - 4}px)`;
+      follower.style.transform = `translate(${x - 20}px, ${y - 20}px)`;
+    });
+    document.querySelectorAll('a, button, .skill-card, .project-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        follower.style.backgroundColor = 'rgba(99,102,241,0.1)';
+      });
+      el.addEventListener('mouseleave', () => {
+        follower.style.backgroundColor = 'transparent';
+      });
+    });
+
+    // Active nav highlight
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.getAttribute('id');
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--text)' : '';
+      });
+    });
+  </script>
+</body>
+
+</html>
